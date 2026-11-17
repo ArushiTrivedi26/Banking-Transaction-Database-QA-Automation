@@ -1,0 +1,27 @@
+pipeline {
+  agent any
+  environment {
+    DATABASE_URL = 'sqlite:///./jenkins_banking_qa.db'
+    SECRET_KEY = 'jenkins-demo-secret-change-me'
+  }
+  stages {
+    stage('Checkout') { steps { checkout scm } }
+    stage('Install') {
+      steps {
+        sh 'python3 -m venv .venv'
+        sh '. .venv/bin/activate && pip install -r requirements.txt'
+      }
+    }
+    stage('Lint') { steps { sh '. .venv/bin/activate && ruff check app tests' } }
+    stage('Test') {
+      steps {
+        sh '. .venv/bin/activate && pytest --junitxml=reports/junit.xml --html=reports/pytest-report.html --self-contained-html'
+      }
+    }
+  }
+  post {
+    always {
+      archiveArtifacts artifacts: 'reports/*', allowEmptyArchive: true
+    }
+  }
+}

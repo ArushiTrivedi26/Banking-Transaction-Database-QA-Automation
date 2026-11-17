@@ -1,0 +1,22 @@
+name: Banking QA Automation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: ruff check app tests
+      - run: pytest --junitxml=reports/junit.xml --html=reports/pytest-report.html --self-contained-html
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: banking-qa-report
+          path: reports/

@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: qa_user
+      POSTGRES_PASSWORD: qa_password
+      POSTGRES_DB: banking_qa
+    ports:
+      - "5432:5432"
+    volumes:
+      - banking_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qa_user -d banking_qa"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  banking_pg_data:
